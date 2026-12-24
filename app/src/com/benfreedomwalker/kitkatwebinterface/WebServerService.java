@@ -88,7 +88,7 @@ public class WebServerService extends Service {
             } else if ("GET".equals(method) && "/frame.jpg".equals(path)) {
                 byte[] data = frame.get();
                 if (data == null) respond(s, 404, "text/plain", "Waiting for ADB capture bridge".getBytes("UTF-8"));
-                else respond(s, 200, "image/jpeg", data);
+                else respond(s, 200, "image/png", data);
             } else if ("GET".equals(method)) {
                 respond(s, 200, "text/html; charset=utf-8", page().getBytes("UTF-8"));
             } else {
