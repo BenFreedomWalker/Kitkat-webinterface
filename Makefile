@@ -3,7 +3,7 @@ PLATFORM := $(SDK)/platforms/android-35/android.jar
 BUILD_TOOLS := $(SDK)/build-tools/35.0.0
 SRC := $(shell find app/src -name '*.java')
 
-all: build/kitkat-webinterface.apk
+KEYSTORE_PASS ?= android\nKEY_PASS ?= $(KEYSTORE_PASS)\n\nall: build/kitkat-webinterface.apk
 
 build/kitkat-webinterface.apk: $(SRC) app/src/main/AndroidManifest.xml
 	mkdir -p build/classes build/dex
@@ -13,7 +13,7 @@ build/kitkat-webinterface.apk: $(SRC) app/src/main/AndroidManifest.xml
 	cd build && zip -q -j app.unsigned.apk dex/classes.dex
 	$(BUILD_TOOLS)/zipalign -f 4 build/app.unsigned.apk build/aligned.apk
 	test -n "$(KEYSTORE)" && test -n "$(KEY_ALIAS)"
-	$(BUILD_TOOLS)/apksigner sign --ks "$(KEYSTORE)" --ks-key-alias "$(KEY_ALIAS)" --out $@ build/aligned.apk
+	$(BUILD_TOOLS)/apksigner sign --ks "$(KEYSTORE)" --ks-pass pass:$(KEYSTORE_PASS) --ks-key-alias "$(KEY_ALIAS)" --key-pass pass:$(KEY_PASS) --out $@ build/aligned.apk
 
 clean:
 	rm -rf build
