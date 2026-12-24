@@ -16,10 +16,10 @@ public class MainActivity extends Activity {
         box.setGravity(Gravity.CENTER);
         box.setPadding(24, 24, 24, 24);
         TextView title = new TextView(this);
-        title.setText("Kitkat Web Interface");
+        title.setText("MSM8916 Desktop");
         title.setTextSize(24);
         TextView info = new TextView(this);
-        info.setText("Web server starts automatically after boot.\n\nOpen http://DEVICE-IP:27183/ from another device.\n\nConnect ADB and run the capture bridge on your PC to stream the screen.");
+        info.setText("Desktop server starts automatically after boot.\n\nOpen http://DEVICE-IP:27183/ from another device.\n\nThe browser desktop lists installed launchable apps and provides a restricted terminal.");
         info.setTextSize(16);
         box.addView(title);
         box.addView(info);
