@@ -7,7 +7,7 @@ ZIPALIGN := $(BUILD_TOOLS)/zipalign
 APKSIGNER := $(BUILD_TOOLS)/apksigner
 
 SRC := $(shell find app/src -name '*.java')
-KEYSTORE ?= build/debug.keystore
+KEYSTORE ?= $(HOME)/.android/kitkat-webinterface.keystore
 KEY_ALIAS ?= androiddebugkey
 KEYSTORE_PASS ?= android
 KEY_PASS ?= $(KEYSTORE_PASS)
