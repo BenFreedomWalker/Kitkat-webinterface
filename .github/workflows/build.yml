@@ -1,0 +1,28 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Create temporary signing key
+        run: |
+          keytool -genkeypair -noprompt -keystore build.keystore -storepass android -keypass android -alias build -dname "CN=Kitkat Web Interface" -keyalg RSA -keysize 2048 -validity 10000
+      - name: Build APK
+        run: make KEYSTORE=build.keystore KEY_ALIAS=build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kitkat-webinterface-apk
+          path: build/kitkat-webinterface.apk
+          if-no-files-found: error
