@@ -49,9 +49,7 @@ public class WebServerService extends Service {
                             public void run() { handle(client); }
                         }).start();
                     }
-                } catch (IOException e) {
-                    running = false;
-                }
+                } catch (IOException e) { running = false; }
             }
         }, "web-interface");
         worker.start();
@@ -75,8 +73,7 @@ public class WebServerService extends Service {
             String[] lines = headers.split("\\r\\n");
             if (lines.length == 0) return;
             String[] request = lines[0].split(" ");
-            String method = request[0], path = request.length > 1 ? request[1] : "/";
-            String rawPath = path;
+            String method = request[0], rawPath = request.length > 1 ? request[1] : "/", path = rawPath;
             int query = path.indexOf('?');
             if (query >= 0) path = path.substring(0, query);
             int length = 0;
@@ -109,24 +106,21 @@ public class WebServerService extends Service {
                 startActivity(launch);
                 respond(s, 200, "text/plain", "launch accepted".getBytes("UTF-8"));
             } else if ("POST".equals(method) && "/api/terminal".equals(path)) {
-                String command = new String(body, "UTF-8").trim();
-                respond(s, 200, "text/plain; charset=utf-8", terminal(command).getBytes("UTF-8"));
+                respond(s, 200, "text/plain; charset=utf-8", terminal(new String(body, "UTF-8").trim()).getBytes("UTF-8"));
             } else if ("GET".equals(method) && "/frame.jpg".equals(path)) {
                 byte[] data = frame.get();
                 if (data == null) respond(s, 404, "text/plain", "No capture frame available".getBytes("UTF-8"));
                 else respond(s, 200, "image/png", data);
             } else if ("GET".equals(method)) {
                 respond(s, 200, "text/html; charset=utf-8", DesktopPage.html().getBytes("UTF-8"));
-            } else {
-                respond(s, 405, "text/plain", "Method not allowed".getBytes("UTF-8"));
-            }
+            } else respond(s, 405, "text/plain", "Method not allowed".getBytes("UTF-8"));
         } catch (Exception e) {
             try { respond(s, 500, "text/plain", ("server error: " + e.getMessage()).getBytes("UTF-8")); } catch (Exception ignored) {}
         } finally { try { s.close(); } catch (Exception ignored) {} }
     }
 
     private String appsJson() throws Exception {
-        PackageManager pm = getPackageManager();
+        final PackageManager pm = getPackageManager();
         List<ApplicationInfo> list = pm.getInstalledApplications(PackageManager.GET_META_DATA);
         Collections.sort(list, new Comparator<ApplicationInfo>() {
             public int compare(ApplicationInfo a, ApplicationInfo b) {
@@ -139,11 +133,10 @@ public class WebServerService extends Service {
             if (pm.getLaunchIntentForPackage(app.packageName) == null) continue;
             if (!first) out.append(',');
             first = false;
-            String label = pm.getApplicationLabel(app).toString();
-            out.append("{\"label\":\"").append(jsonEscape(label))
+            out.append("{\"label\":\"").append(jsonEscape(pm.getApplicationLabel(app).toString()))
                 .append("\",\"package\":\"").append(jsonEscape(app.packageName))
                 .append("\",\"icon\":\"");
-            try { out.append(iconData(pm.getApplicationIcon(app))); } catch (Exception e) {}
+            try { out.append(iconData(pm.getApplicationIcon(app))); } catch (Exception ignored) {}
             out.append("\"}");
         }
         return out.append(']').toString();
@@ -163,8 +156,8 @@ public class WebServerService extends Service {
     }
 
     private String jsonEscape(String value) {
-        return value.replace("\\\\", "\\\\\\\\").replace("\"", "\\\\\"")
-            .replace("\\n", "\\\\n").replace("\\r", "\\\\r");
+        return value.replace("\\", "\\\\").replace("\"", "\\\"")
+            .replace("\n", "\\n").replace("\r", "\\r");
     }
 
     private String queryValue(String url, String key) throws Exception {
@@ -183,8 +176,7 @@ public class WebServerService extends Service {
         if (command.length() == 0) return "";
         if ("help".equals(command)) return "Allowed: help, pwd, id, uptime, date, df, ps, getprop, netcfg, ls [path]\n";
         String[] parts = command.split("\\s+");
-        String name = parts[0];
-        String executable;
+        String name = parts[0], executable;
         if ("pwd".equals(name)) executable = "/system/bin/pwd";
         else if ("id".equals(name)) executable = "/system/bin/id";
         else if ("uptime".equals(name)) executable = "/system/bin/uptime";
