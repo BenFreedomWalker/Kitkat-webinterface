@@ -69,6 +69,8 @@ public class WebServerService extends Service {
             if (lines.length == 0) return;
             String[] request = lines[0].split(" ");
             String method = request[0], path = request.length > 1 ? request[1] : "/";
+            int query = path.indexOf('?');
+            if (query >= 0) path = path.substring(0, query);
             int length = 0;
             for (int i=1;i<lines.length;i++) {
                 String line = lines[i].toLowerCase();
