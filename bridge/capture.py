@@ -4,17 +4,16 @@ import subprocess
 import time
 import urllib.request
 
-DEVICE_URL = "http://127.0.0.1:27183/frame"
+DEVICE_PORT = 27183
+DEVICE_URL = "http://127.0.0.1:%d/frame" % DEVICE_PORT
 ADB = "adb"
 
-def capture():
-    return subprocess.check_output([ADB, "exec-out", "screencap", "-p"])
-
 def main():
+    subprocess.check_call([ADB, "forward", "tcp:%d" % DEVICE_PORT, "tcp:%d" % DEVICE_PORT])
     print("Streaming device screen to", DEVICE_URL, "(Ctrl+C to stop)")
     while True:
         try:
-            frame = capture()
+            frame = subprocess.check_output([ADB, "exec-out", "screencap", "-p"])
             req = urllib.request.Request(DEVICE_URL, data=frame, headers={"Content-Type": "image/png"}, method="POST")
             urllib.request.urlopen(req, timeout=5).read()
         except KeyboardInterrupt:
